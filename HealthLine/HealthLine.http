@@ -1,0 +1,31 @@
+@HealthLine_HostAddress = http://localhost:5002
+
+### Register a patient account
+POST {{HealthLine_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "juan.delacruz@example.com",
+  "password": "ChangeMe123!",
+  "firstName": "Juan",
+  "middleName": "Santos",
+  "lastName": "Dela Cruz"
+}
+
+### Log in (copy accessToken from the response into @token below)
+POST {{HealthLine_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "juan.delacruz@example.com",
+  "password": "ChangeMe123!"
+}
+
+###
+@token = paste-access-token-here
+
+### Current account
+GET {{HealthLine_HostAddress}}/api/auth/me
+Authorization: Bearer {{token}}
+
+###
