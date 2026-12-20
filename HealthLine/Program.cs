@@ -2,8 +2,11 @@ using System.Text;
 using HealthLine;
 using HealthLine.Services.AuthServices;
 using HealthLine.Services;
+using HealthLine.Services.DepartmentServices;
+using HealthLine.Services.ScheduleServices;
+using HealthLine.Services.StaffServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -45,17 +48,11 @@ builder.Services
         };
         options.Events = new JwtBearerEvents
         {
-            OnTokenValidated = SessionValidator.OnTokenValidated,
-            OnChallenge = SessionValidator.OnChallenge
+            OnTokenValidated = SessionValidator.OnTokenValidated
         };
     });
 
-builder.Services.AddAuthorization(options =>
-{
-    options.FallbackPolicy = new AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .Build();
-});
+builder.Services.AddAuthorization();
 
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(options =>
@@ -97,6 +94,9 @@ builder.Services.AddScoped<JwtGenerationService>();
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<AccountProfileService>();
+builder.Services.AddScoped<DepartmentService>();
+builder.Services.AddScoped<StaffService>();
+builder.Services.AddScoped<StaffScheduleService>();
 
 var app = builder.Build();
 
@@ -105,14 +105,50 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-else
-{
-    app.UseExceptionHandler();
-}
 
 app.UseHttpsRedirection();
 
 app.UseCors("WebFrontend");
+
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+    {
+    }
+    catch (UnauthorizedAccessException ex)
+    {
+        if (context.Response.HasStarted) throw;
+
+        if (context.Items.ContainsKey(SessionValidator.SessionRevokedKey))
+            context.Response.Headers[SessionValidator.SessionRevokedHeader] = "true";
+
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new ProblemDetails
+        {
+            Status = StatusCodes.Status401Unauthorized,
+            Title = "Unauthorized",
+            Detail = ex.Message
+        });
+    }
+    catch (Exception ex)
+    {
+        if (context.Response.HasStarted) throw;
+
+        app.Logger.LogError(ex, "Unhandled exception on {Path}", context.Request.Path);
+
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await context.Response.WriteAsJsonAsync(new ProblemDetails
+        {
+            Status = StatusCodes.Status500InternalServerError,
+            Title = "Server error",
+            Detail = app.Environment.IsDevelopment() ? ex.Message : "An unexpected error occurred."
+        });
+    }
+});
 
 app.UseAuthentication();
 app.UseAuthorization();

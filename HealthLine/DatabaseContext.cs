@@ -74,6 +74,11 @@ namespace HealthLine
             modelBuilder.Entity<Department>(e =>
             {
                 e.HasIndex(d => new { d.HospitalId, d.DepartmentName }).IsUnique();
+
+                e.HasMany(d => d.StaffProfiles)
+                    .WithOne(s => s.Department)
+                    .HasForeignKey(s => s.DepartmentId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             modelBuilder.Entity<QueueEntry>(e =>

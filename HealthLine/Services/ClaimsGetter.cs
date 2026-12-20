@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using HealthLine.Models.Constants;
 
 namespace HealthLine.Services
 {
@@ -16,25 +15,27 @@ namespace HealthLine.Services
 
         public ClaimsGetter(ClaimsPrincipal user) => this.user = user;
 
-        public long AccountId =>
-            ParseOptional(AccountIdClaim)
-            ?? throw new UnauthorizedAccessException("Account ID claim missing");
+        public string Role =>
+            user.FindFirst(RoleClaim)?.Value
+            ?? throw new UnauthorizedAccessException("Role claim missing");
 
-        public long? StaffId => ParseOptional(StaffIdClaim);
+        public long AccountId => ParseRequired(AccountIdClaim, "Account ID claim missing");
 
-        public long? HospitalId => ParseOptional(HospitalIdClaim);
+        public long StaffId => ParseRequired(StaffIdClaim, "Staff ID claim missing");
+
+        public long HospitalId => ParseRequired(HospitalIdClaim, "Hospital ID claim missing");
 
         public string Email =>
             user.FindFirst(EmailClaim)?.Value
             ?? throw new UnauthorizedAccessException("Email claim missing");
 
-        public string Name => user.FindFirst(NameClaim)?.Value ?? string.Empty;
+        public string Name =>
+            user.FindFirst(NameClaim)?.Value
+            ?? throw new UnauthorizedAccessException("Name claim missing");
 
-        public bool IsStaff => user.IsInRole(Roles.Staff);
-
-        public bool HasRole(string role) => user.IsInRole(role);
-
-        private long? ParseOptional(string claimType) =>
-            long.TryParse(user.FindFirst(claimType)?.Value, out var value) ? value : null;
+        private long ParseRequired(string claimType, string errorMessage) =>
+            long.TryParse(user.FindFirst(claimType)?.Value, out var value)
+                ? value
+                : throw new UnauthorizedAccessException(errorMessage);
     }
 }

@@ -9,7 +9,7 @@ namespace HealthLine.DTOs.AuthDTOs
         public required string LastName { get; init; }
         public required string AccountStatus { get; init; }
 
-        public required IReadOnlyList<string> Roles { get; init; }
+        public required string Role { get; init; }
 
         public long? PatientId { get; init; }
 

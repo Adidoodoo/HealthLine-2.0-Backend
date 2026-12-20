@@ -13,6 +13,7 @@ namespace HealthLine.Models.Entities
 
         public long AccountId { get; set; }
         public long HospitalId { get; set; }
+        public long? DepartmentId { get; set; }
 
         public required string StaffRole { get; set; }
         public string? StaffMobileNumber { get; set; }
@@ -21,6 +22,7 @@ namespace HealthLine.Models.Entities
 
         public Account? Account { get; set; }
         public Hospital? Hospital { get; set; }
+        public Department? Department { get; set; }
         public ICollection<StaffSchedule> Schedules { get; set; } = new List<StaffSchedule>();
     }
 }

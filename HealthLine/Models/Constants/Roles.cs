@@ -3,8 +3,6 @@ namespace HealthLine.Models.Constants
     public static class Roles
     {
         public const string Patient = "patient";
-
-        public const string Staff = "staff";
     }
 
     public static class StaffRoles

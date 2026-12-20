@@ -30,26 +30,21 @@ namespace HealthLine.Services.AuthServices
                 .AsNoTracking()
                 .Include(a => a.PatientProfile)
                 .Include(a => a.StaffProfile)
-                    .ThenInclude(s => s!.Hospital);
+                    .ThenInclude(s => s!.Hospital)
+                .Include(a => a.StaffProfile)
+                    .ThenInclude(s => s!.Department);
 
         public static StaffProfile? ActiveStaff(Account account) =>
             account.StaffProfile is { StaffStatus: StaffStatuses.Active } staff ? staff : null;
 
-        public static List<string> GetRoles(Account account)
+        public static string GetRole(Account account)
         {
-            var roles = new List<string> { Roles.Patient };
-
             var staff = ActiveStaff(account);
-            if (staff != null)
-            {
-                roles.Add(Roles.Staff);
+            if (staff == null)
+                return Roles.Patient;
 
-                var staffRole = staff.StaffRole.Trim().ToLowerInvariant();
-                if (staffRole.Length > 0 && !roles.Contains(staffRole))
-                    roles.Add(staffRole);
-            }
-
-            return roles;
+            var staffRole = staff.StaffRole.Trim().ToLowerInvariant();
+            return staffRole.Length > 0 ? staffRole : Roles.Patient;
         }
 
         public static AccountProfileDTO ToProfileDto(Account account)
@@ -64,7 +59,7 @@ namespace HealthLine.Services.AuthServices
                 MiddleName = account.MiddleName,
                 LastName = account.LastName,
                 AccountStatus = account.AccountStatus,
-                Roles = GetRoles(account),
+                Role = GetRole(account),
                 PatientId = account.PatientProfile?.PatientId,
                 Staff = staff == null ? null : new StaffSummaryDTO
                 {
@@ -72,6 +67,8 @@ namespace HealthLine.Services.AuthServices
                     HospitalId = staff.HospitalId,
                     HospitalName = staff.Hospital?.HospitalName,
                     HospitalActivationStatus = staff.Hospital?.HospitalActivationStatus,
+                    DepartmentId = staff.DepartmentId,
+                    DepartmentName = staff.Department?.DepartmentName,
                     StaffRole = staff.StaffRole,
                     StaffStatus = staff.StaffStatus
                 }

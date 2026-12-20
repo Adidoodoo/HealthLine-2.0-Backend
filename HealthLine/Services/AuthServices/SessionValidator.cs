@@ -7,7 +7,7 @@ namespace HealthLine.Services.AuthServices
     public static class SessionValidator
     {
         public const string SessionRevokedHeader = "X-Session-Revoked";
-        private const string SessionRevokedKey = "SessionRevoked";
+        public const string SessionRevokedKey = "SessionRevoked";
 
         public static async Task OnTokenValidated(TokenValidatedContext context)
         {
@@ -47,19 +47,11 @@ namespace HealthLine.Services.AuthServices
                     current.StaffId?.ToString() == tokenStaffId &&
                     current.HospitalId?.ToString() == principal.FindFirst(ClaimsGetter.HospitalIdClaim)?.Value &&
                     current.StaffRole != null &&
-                    principal.IsInRole(current.StaffRole.Trim().ToLowerInvariant());
+                    principal.FindFirst(ClaimsGetter.RoleClaim)?.Value == current.StaffRole.Trim().ToLowerInvariant();
 
                 if (!stillSameStaff)
                     Revoke(context, "Staff access has changed");
             }
-        }
-
-        public static Task OnChallenge(JwtBearerChallengeContext context)
-        {
-            if (context.HttpContext.Items.ContainsKey(SessionRevokedKey))
-                context.Response.Headers[SessionRevokedHeader] = "true";
-
-            return Task.CompletedTask;
         }
 
         private static void Revoke(TokenValidatedContext context, string reason)

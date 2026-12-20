@@ -20,6 +20,7 @@ namespace HealthLine.Models.Entities
         public bool IsAcceptingQueue { get; set; } = true;
 
         public Hospital? Hospital { get; set; }
+        public ICollection<StaffProfile> StaffProfiles { get; set; } = new List<StaffProfile>();
         public ICollection<QueueEntry> QueueEntries { get; set; } = new List<QueueEntry>();
     }
 }

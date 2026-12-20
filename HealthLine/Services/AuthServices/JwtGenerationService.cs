@@ -27,11 +27,9 @@ namespace HealthLine.Services.AuthServices
                 new(JwtRegisteredClaimNames.Sub, account.AccountId.ToString()),
                 new(ClaimsGetter.AccountIdClaim, account.AccountId.ToString()),
                 new(ClaimsGetter.EmailClaim, account.Email),
-                new(ClaimsGetter.NameClaim, $"{account.FirstName} {account.LastName}")
+                new(ClaimsGetter.NameClaim, $"{account.FirstName} {account.LastName}"),
+                new(ClaimsGetter.RoleClaim, AccountProfileService.GetRole(account))
             };
-
-            foreach (var role in AccountProfileService.GetRoles(account))
-                claims.Add(new Claim(ClaimsGetter.RoleClaim, role));
 
             var staff = AccountProfileService.ActiveStaff(account);
             if (staff != null)
