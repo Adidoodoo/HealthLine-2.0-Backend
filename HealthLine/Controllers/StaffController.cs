@@ -38,7 +38,7 @@ namespace HealthLine.Controllers
             return Ok(result.Data);
         }
 
-        [HttpGet("me")]
+        [HttpGet("profile")]
         public async Task<IActionResult> GetMyStaffProfile(CancellationToken ct)
         {
             var result = await staffService.GetMyStaffAsync(new ClaimsGetter(User), ct);

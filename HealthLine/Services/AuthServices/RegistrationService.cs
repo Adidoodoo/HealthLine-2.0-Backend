@@ -1,5 +1,6 @@
 using HealthLine.DTOs.AuthDTOs;
 using HealthLine.Models.Entities;
+using HealthLine.Services.PatientServices;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -26,6 +27,11 @@ namespace HealthLine.Services.AuthServices
             if (firstName.Length == 0 || lastName.Length == 0)
                 return ServiceResult<AccountProfileDTO>.Fail(ServiceErrorType.Validation, "First and last name are required.");
 
+            var sex = PatientProfileService.NormalizeSex(dto.Sex);
+            var patientDetailsError = PatientProfileService.ValidatePatientDetails(dto.Birthdate, sex);
+            if (patientDetailsError != null)
+                return ServiceResult<AccountProfileDTO>.Fail(ServiceErrorType.Validation, patientDetailsError);
+
             var emailTaken = await dbContext.Accounts
                 .AnyAsync(a => a.Email.ToLower() == email, ct);
 
@@ -38,7 +44,13 @@ namespace HealthLine.Services.AuthServices
                 PasswordHash = string.Empty,
                 FirstName = firstName,
                 MiddleName = middleName,
-                LastName = lastName
+                LastName = lastName,
+                PatientProfile = new PatientProfile
+                {
+                    PatientMobileNumber = dto.PatientMobileNumber.Trim(),
+                    Birthdate = dto.Birthdate,
+                    Sex = sex
+                }
             };
             account.PasswordHash = passwordHasher.HashPassword(account, dto.Password);
 

@@ -2,7 +2,9 @@ using System.Text;
 using HealthLine;
 using HealthLine.Services.AuthServices;
 using HealthLine.Services;
+using HealthLine.Services.AccountServices;
 using HealthLine.Services.DepartmentServices;
+using HealthLine.Services.PatientServices;
 using HealthLine.Services.ScheduleServices;
 using HealthLine.Services.StaffServices;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -97,6 +99,8 @@ builder.Services.AddScoped<AccountProfileService>();
 builder.Services.AddScoped<DepartmentService>();
 builder.Services.AddScoped<StaffService>();
 builder.Services.AddScoped<StaffScheduleService>();
+builder.Services.AddScoped<PatientProfileService>();
+builder.Services.AddScoped<AccountService>();
 
 var app = builder.Build();
 
