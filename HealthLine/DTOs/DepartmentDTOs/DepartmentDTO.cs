@@ -7,6 +7,7 @@ namespace HealthLine.DTOs.DepartmentDTOs
         public required string DepartmentName { get; init; }
         public required string QueuePrefix { get; init; }
         public bool IsAcceptingQueue { get; init; }
+        public int? DailyQueueLimit { get; init; }
         public int StaffCount { get; init; }
         public DateTime CreatedAt { get; init; }
     }

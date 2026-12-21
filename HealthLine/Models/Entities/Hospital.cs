@@ -17,6 +17,8 @@ namespace HealthLine.Models.Entities
 
         public string HospitalActivationStatus { get; set; } = Constants.HospitalActivationStatuses.Pending;
 
+        public int? DailyQueueLimit { get; set; }
+
         public ICollection<StaffProfile> StaffProfiles { get; set; } = new List<StaffProfile>();
         public ICollection<Department> Departments { get; set; } = new List<Department>();
     }

@@ -11,5 +11,8 @@ namespace HealthLine.DTOs.DepartmentDTOs
         public string? QueuePrefix { get; set; }
 
         public bool? IsAcceptingQueue { get; set; }
+
+        [Range(0, 100000, ErrorMessage = "Daily queue limit must be 1 or more, or 0 to remove the limit.")]
+        public int? DailyQueueLimit { get; set; }
     }
 }

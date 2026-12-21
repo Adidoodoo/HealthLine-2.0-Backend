@@ -74,6 +74,10 @@ namespace HealthLine.Services.AccountServices
             if (claims.Role != StaffRoles.Admin)
                 return ServiceResult<AccountProfileDTO>.Fail(ServiceErrorType.Forbidden, AdminOnlyMessage);
 
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<AccountProfileDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
+
             var account = await FindStaffAccountInMyHospitalAsync(accountId, claims, ct);
 
             if (account == null)
@@ -90,6 +94,10 @@ namespace HealthLine.Services.AccountServices
         {
             if (claims.Role != StaffRoles.Admin)
                 return ServiceResult<string>.Fail(ServiceErrorType.Forbidden, "Only admins can reset staff passwords.");
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<string>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             if (accountId == claims.AccountId)
                 return ServiceResult<string>.Fail(ServiceErrorType.Validation, "Use the change password endpoint for your own account.");

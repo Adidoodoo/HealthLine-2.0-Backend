@@ -46,6 +46,10 @@ namespace HealthLine.Services.ScheduleServices
             if (claims.Role == Roles.Patient)
                 return ServiceResult<List<ScheduleDTO>>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
 
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<List<ScheduleDTO>>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
+
             var schedules = await LoadSchedulesAsync(dbContext, claims.StaffId, ct);
             return ServiceResult<List<ScheduleDTO>>.Ok(schedules);
         }
@@ -54,6 +58,10 @@ namespace HealthLine.Services.ScheduleServices
         {
             if (claims.Role == Roles.Patient)
                 return ServiceResult<ScheduleDTO>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<ScheduleDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             var schedule = new StaffSchedule
             {
@@ -74,6 +82,10 @@ namespace HealthLine.Services.ScheduleServices
             if (claims.Role == Roles.Patient)
                 return ServiceResult<ScheduleDTO>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
 
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<ScheduleDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
+
             var schedule = await FindMyScheduleAsync(scheduleId, claims, ct);
             if (schedule == null)
                 return ServiceResult<ScheduleDTO>.Fail(ServiceErrorType.NotFound, ScheduleNotFound(scheduleId));
@@ -91,6 +103,10 @@ namespace HealthLine.Services.ScheduleServices
         {
             if (claims.Role == Roles.Patient)
                 return ServiceResult<bool>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<bool>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             var schedule = await FindMyScheduleAsync(scheduleId, claims, ct);
             if (schedule == null)

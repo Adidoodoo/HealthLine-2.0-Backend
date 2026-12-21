@@ -12,5 +12,8 @@ namespace HealthLine.DTOs.DepartmentDTOs
         public string QueuePrefix { get; set; } = string.Empty;
 
         public bool IsAcceptingQueue { get; set; } = true;
+
+        [Range(1, 100000, ErrorMessage = "Daily queue limit must be at least 1, or left empty for no limit.")]
+        public int? DailyQueueLimit { get; set; }
     }
 }

@@ -4,6 +4,7 @@ using HealthLine.Services.AuthServices;
 using HealthLine.Services;
 using HealthLine.Services.AccountServices;
 using HealthLine.Services.DepartmentServices;
+using HealthLine.Services.HospitalServices;
 using HealthLine.Services.PatientServices;
 using HealthLine.Services.ScheduleServices;
 using HealthLine.Services.StaffServices;
@@ -101,6 +102,8 @@ builder.Services.AddScoped<StaffService>();
 builder.Services.AddScoped<StaffScheduleService>();
 builder.Services.AddScoped<PatientProfileService>();
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<WalkInPatientService>();
+builder.Services.AddScoped<HospitalService>();
 
 var app = builder.Build();
 

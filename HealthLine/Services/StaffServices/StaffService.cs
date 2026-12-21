@@ -50,6 +50,10 @@ namespace HealthLine.Services.StaffServices
             if (claims.Role != StaffRoles.Admin)
                 return ServiceResult<StaffDTO>.Fail(ServiceErrorType.Forbidden, AdminOnlyMessage);
 
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<StaffDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
+
             var hospitalExists = await dbContext.Hospitals
                 .AnyAsync(h => h.HospitalId == dto.HospitalId, ct);
 
@@ -128,6 +132,10 @@ namespace HealthLine.Services.StaffServices
             if (claims.Role == Roles.Patient)
                 return ServiceResult<List<StaffDTO>>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
 
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<List<StaffDTO>>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
+
             var hospitalId = claims.HospitalId;
 
             var staff = await dbContext.StaffProfiles
@@ -145,6 +153,10 @@ namespace HealthLine.Services.StaffServices
         {
             if (claims.Role == Roles.Patient)
                 return ServiceResult<StaffDetailsDTO>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<StaffDetailsDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             var hospitalId = claims.HospitalId;
 
@@ -169,6 +181,10 @@ namespace HealthLine.Services.StaffServices
             if (claims.Role == Roles.Patient)
                 return ServiceResult<StaffDetailsDTO>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
 
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<StaffDetailsDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
+
             return await GetStaffAsync(claims.StaffId, claims, ct);
         }
 
@@ -176,6 +192,10 @@ namespace HealthLine.Services.StaffServices
         {
             if (claims.Role != StaffRoles.Admin)
                 return ServiceResult<StaffDTO>.Fail(ServiceErrorType.Forbidden, AdminOnlyMessage);
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<StaffDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             var staff = await FindStaffInMyHospitalAsync(staffId, claims, ct);
             if (staff == null)
@@ -206,6 +226,10 @@ namespace HealthLine.Services.StaffServices
             if (claims.Role != StaffRoles.Admin)
                 return ServiceResult<StaffDTO>.Fail(ServiceErrorType.Forbidden, AdminOnlyMessage);
 
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<StaffDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
+
             var staff = await FindStaffInMyHospitalAsync(staffId, claims, ct);
             if (staff == null)
                 return Fail<StaffDTO>(ServiceErrorType.NotFound, StaffNotFound(staffId));
@@ -233,6 +257,10 @@ namespace HealthLine.Services.StaffServices
         {
             if (claims.Role != StaffRoles.Admin)
                 return ServiceResult<StaffDTO>.Fail(ServiceErrorType.Forbidden, AdminOnlyMessage);
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<StaffDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             if (status == StaffStatuses.Inactive && staffId == claims.StaffId)
                 return Fail<StaffDTO>(ServiceErrorType.Validation, "You can't deactivate your own staff profile. Ask another admin.");

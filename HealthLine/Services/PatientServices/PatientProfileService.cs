@@ -6,8 +6,6 @@ namespace HealthLine.Services.PatientServices
 {
     public class PatientProfileService
     {
-        private static readonly TimeSpan ManilaOffset = TimeSpan.FromHours(8);
-
         private readonly DatabaseContext dbContext;
 
         public PatientProfileService(DatabaseContext dbContext)
@@ -95,9 +93,7 @@ namespace HealthLine.Services.PatientServices
         {
             if (birthdate.HasValue)
             {
-                var today = TodayInManila();
-
-                if (birthdate.Value > today)
+                if (birthdate.Value > FilipinoTime.TodayPh)
                     return "Birthdate can't be in the future.";
             }
 
@@ -114,36 +110,26 @@ namespace HealthLine.Services.PatientServices
             return patient == null ? null : ToDto(patient);
         }
 
-        private static PatientProfileDTO ToDto(PatientProfile patient)
+        public static PatientProfileDTO ToDto(PatientProfile patient)
         {
-            var account = patient.Account!;
+            var account = patient.Account;
 
             return new PatientProfileDTO
             {
                 PatientId = patient.PatientId,
                 AccountId = patient.AccountId,
-                Email = account.Email,
-                FirstName = account.FirstName,
-                MiddleName = account.MiddleName,
-                LastName = account.LastName,
+                IsWalkIn = patient.AccountId == null,
+                WalkInHospitalId = patient.WalkInHospitalId,
+                Email = account?.Email,
+                FirstName = account?.FirstName ?? patient.WalkInFirstName ?? string.Empty,
+                MiddleName = account != null ? account.MiddleName : patient.WalkInMiddleName,
+                LastName = account?.LastName ?? patient.WalkInLastName ?? string.Empty,
                 PatientMobileNumber = patient.PatientMobileNumber,
                 Birthdate = patient.Birthdate,
-                Age = patient.Birthdate.HasValue ? CalculateAge(patient.Birthdate.Value) : null,
+                Age = patient.Birthdate.HasValue ? FilipinoTime.AgeOn(patient.Birthdate.Value, FilipinoTime.TodayPh) : null,
                 Sex = patient.Sex,
                 CreatedAt = patient.CreatedAt
             };
         }
-
-        private static int CalculateAge(DateOnly birthdate)
-        {
-            var today = TodayInManila();
-            var age = today.Year - birthdate.Year;
-            if (birthdate > today.AddYears(-age))
-                age--;
-            return age;
-        }
-
-        private static DateOnly TodayInManila() =>
-            DateOnly.FromDateTime(DateTime.UtcNow + ManilaOffset);
     }
 }

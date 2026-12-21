@@ -69,6 +69,11 @@ namespace HealthLine
             modelBuilder.Entity<PatientProfile>(e =>
             {
                 e.HasIndex(p => p.AccountId).IsUnique();
+
+                e.HasOne(p => p.WalkInHospital)
+                    .WithMany()
+                    .HasForeignKey(p => p.WalkInHospitalId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<Department>(e =>

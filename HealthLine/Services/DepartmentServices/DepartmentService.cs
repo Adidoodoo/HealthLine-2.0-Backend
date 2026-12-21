@@ -25,6 +25,7 @@ namespace HealthLine.Services.DepartmentServices
             DepartmentName = d.DepartmentName,
             QueuePrefix = d.QueuePrefix,
             IsAcceptingQueue = d.IsAcceptingQueue,
+            DailyQueueLimit = d.DailyQueueLimit,
             StaffCount = d.StaffProfiles.Count(),
             CreatedAt = d.CreatedAt
         };
@@ -38,6 +39,10 @@ namespace HealthLine.Services.DepartmentServices
         {
             if (claims.Role == Roles.Patient)
                 return ServiceResult<List<DepartmentDTO>>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<List<DepartmentDTO>>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             var hospitalId = claims.HospitalId;
 
@@ -55,6 +60,10 @@ namespace HealthLine.Services.DepartmentServices
         {
             if (claims.Role == Roles.Patient)
                 return ServiceResult<DepartmentDetailsDTO>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<DepartmentDetailsDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             var hospitalId = claims.HospitalId;
 
@@ -87,6 +96,10 @@ namespace HealthLine.Services.DepartmentServices
             if (claims.Role == Roles.Patient)
                 return ServiceResult<DepartmentDTO>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
 
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<DepartmentDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
+
             var hospitalId = claims.HospitalId;
             var name = dto.DepartmentName.Trim();
             var prefix = NormalizePrefix(dto.QueuePrefix);
@@ -103,7 +116,8 @@ namespace HealthLine.Services.DepartmentServices
                 HospitalId = hospitalId,
                 DepartmentName = name,
                 QueuePrefix = prefix,
-                IsAcceptingQueue = dto.IsAcceptingQueue
+                IsAcceptingQueue = dto.IsAcceptingQueue,
+                DailyQueueLimit = dto.DailyQueueLimit
             };
 
             dbContext.Departments.Add(department);
@@ -124,6 +138,10 @@ namespace HealthLine.Services.DepartmentServices
         {
             if (claims.Role == Roles.Patient)
                 return ServiceResult<DepartmentDTO>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<DepartmentDTO>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             var hospitalId = claims.HospitalId;
 
@@ -156,6 +174,9 @@ namespace HealthLine.Services.DepartmentServices
             if (dto.IsAcceptingQueue.HasValue)
                 department.IsAcceptingQueue = dto.IsAcceptingQueue.Value;
 
+            if (dto.DailyQueueLimit.HasValue)
+                department.DailyQueueLimit = dto.DailyQueueLimit.Value == 0 ? null : dto.DailyQueueLimit.Value;
+
             try
             {
                 await dbContext.SaveChangesAsync(ct);
@@ -172,6 +193,10 @@ namespace HealthLine.Services.DepartmentServices
         {
             if (claims.Role == Roles.Patient)
                 return ServiceResult<bool>.Fail(ServiceErrorType.Forbidden, StaffOnlyMessage);
+
+            var hospitalCheck = await HospitalGuard.CheckActiveAsync(dbContext, claims.HospitalId, ct);
+            if (hospitalCheck != null)
+                return ServiceResult<bool>.Fail(hospitalCheck.Value.Type, hospitalCheck.Value.Message);
 
             var hospitalId = claims.HospitalId;
 
